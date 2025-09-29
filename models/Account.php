@@ -17,11 +17,11 @@ class Account {
         $sql = "INSERT INTO accounts (
             title, description, category_id, payee, amount, due_date, status,
             is_recurring, recurrence_type, recurrence_interval, 
-            recurrence_start_date, recurrence_end_date, adjust_business_day, parent_id
+            recurrence_start_date, recurrence_end_date, recurrence_repetitions, adjust_business_day, parent_id
         ) VALUES (
             :title, :description, :category_id, :payee, :amount, :due_date, :status,
             :is_recurring, :recurrence_type, :recurrence_interval,
-            :recurrence_start_date, :recurrence_end_date, :adjust_business_day, :parent_id
+            :recurrence_start_date, :recurrence_end_date, :recurrence_repetitions, :adjust_business_day, :parent_id
         )";
         
         $stmt = $this->db->prepare($sql);
@@ -38,6 +38,7 @@ class Account {
             ':recurrence_interval' => $data['recurrence_interval'] ?? 1,
             ':recurrence_start_date' => $data['recurrence_start_date'] ?? null,
             ':recurrence_end_date' => $data['recurrence_end_date'] ?? null,
+            ':recurrence_repetitions' => !empty($data['recurrence_repetitions']) ? (int)$data['recurrence_repetitions'] : null,
             ':adjust_business_day' => $data['adjust_business_day'] ?? false,
             ':parent_id' => $data['parent_id'] ?? null
         ]);
@@ -164,8 +165,8 @@ class Account {
                 payee = :payee, amount = :amount, due_date = :due_date, status = :status,
                 is_recurring = :is_recurring, recurrence_type = :recurrence_type,
                 recurrence_interval = :recurrence_interval, recurrence_start_date = :recurrence_start_date,
-                recurrence_end_date = :recurrence_end_date, adjust_business_day = :adjust_business_day,
-                updated_at = CURRENT_TIMESTAMP
+                recurrence_end_date = :recurrence_end_date, recurrence_repetitions = :recurrence_repetitions, 
+                adjust_business_day = :adjust_business_day, updated_at = CURRENT_TIMESTAMP
                 WHERE id = :id";
         
         $stmt = $this->db->prepare($sql);
@@ -183,6 +184,7 @@ class Account {
             ':recurrence_interval' => $data['recurrence_interval'] ?? 1,
             ':recurrence_start_date' => $data['recurrence_start_date'] ?? null,
             ':recurrence_end_date' => $data['recurrence_end_date'] ?? null,
+            ':recurrence_repetitions' => !empty($data['recurrence_repetitions']) ? (int)$data['recurrence_repetitions'] : null,
             ':adjust_business_day' => $data['adjust_business_day'] ?? false
         ]);
         
@@ -363,9 +365,17 @@ class Account {
         $endDate = $data['recurrence_end_date'] ? new DateTime($data['recurrence_end_date']) : null;
         $currentDate = clone $startDate;
         
-        // Para recorrência eterna (sem data fim), gerar apenas 12 meses iniciais
-        // Para recorrência com data fim, gerar até a data fim ou 10 ocorrências
-        $maxOccurrences = $endDate ? 10 : 12;
+        // Determinar número máximo de ocorrências
+        if (!empty($data['recurrence_repetitions'])) {
+            // Se especificado número de repetições, usar esse valor
+            $maxOccurrences = (int)$data['recurrence_repetitions'];
+        } elseif ($endDate) {
+            // Para recorrência com data fim, gerar até a data fim ou 10 ocorrências
+            $maxOccurrences = 10;
+        } else {
+            // Para recorrência eterna (sem data fim), gerar apenas 12 meses iniciais
+            $maxOccurrences = 12;
+        }
         $count = 0;
         
         while ($count < $maxOccurrences) {

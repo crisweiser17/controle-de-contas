@@ -1,14 +1,12 @@
 <?php
 require_once 'models/Account.php';
 require_once 'models/Category.php';
-require_once 'classes/DataExporter.php';
 
 $pageTitle = 'Relatórios - ' . APP_NAME;
 
 // Instanciar modelos
 $accountModel = new Account();
 $categoryModel = new Category();
-$exporter = new DataExporter();
 
 // Parâmetros de filtro
 $startDate = $_GET['start_date'] ?? date('Y-m-01'); // Primeiro dia do mês atual
@@ -20,29 +18,6 @@ $status = $_GET['status'] ?? '';
 $categories = $categoryModel->getForSelect();
 $categoryStats = $categoryModel->getStatsByPeriod($startDate, $endDate);
 $accountStats = $accountModel->getStatsByPeriod($startDate, $endDate);
-
-// Processar exportação
-if (isset($_GET['export'])) {
-    $exportType = $_GET['export'];
-    $filters = [
-        'start_date' => $startDate,
-        'end_date' => $endDate,
-        'category_id' => $categoryId,
-        'status' => $status
-    ];
-    
-    switch ($exportType) {
-        case 'csv':
-            $exporter->exportAccountsToCSV($filters);
-            exit;
-        case 'pdf':
-            $exporter->generateAccountReport($filters, 'pdf');
-            exit;
-        case 'html':
-            $exporter->generateAccountReport($filters, 'html');
-            exit;
-    }
-}
 ?>
 
 <div class="max-w-7xl mx-auto">
@@ -300,7 +275,7 @@ if (isset($_GET['export'])) {
                     Exportar Dados
                 </h3>
             </div>
-            <div class="p-6 space-y-4">
+            <div class="p-6">
                 <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 dark:bg-blue-900/20 dark:border-blue-800">
                     <h4 class="font-medium text-blue-900 dark:text-blue-300 mb-2">
                         <i class="fas fa-file-csv"></i>
@@ -313,37 +288,6 @@ if (isset($_GET['export'])) {
                        class="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
                         <i class="fas fa-download"></i>
                         Baixar CSV
-                    </a>
-                </div>
-                
-                <div class="bg-green-50 border border-green-200 rounded-lg p-4 dark:bg-green-900/20 dark:border-green-800">
-                    <h4 class="font-medium text-green-900 dark:text-green-300 mb-2">
-                        <i class="fas fa-file-pdf"></i>
-                        Relatório em PDF
-                    </h4>
-                    <p class="text-sm text-green-800 dark:text-green-400 mb-3">
-                        Gere um relatório completo em formato PDF
-                    </p>
-                    <a href="?page=reports&export=pdf&<?= http_build_query($_GET) ?>" 
-                       class="inline-flex items-center gap-2 text-sm font-medium text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300">
-                        <i class="fas fa-download"></i>
-                        Gerar PDF
-                    </a>
-                </div>
-                
-                <div class="bg-purple-50 border border-purple-200 rounded-lg p-4 dark:bg-purple-900/20 dark:border-purple-800">
-                    <h4 class="font-medium text-purple-900 dark:text-purple-300 mb-2">
-                        <i class="fas fa-file-code"></i>
-                        Relatório em HTML
-                    </h4>
-                    <p class="text-sm text-purple-800 dark:text-purple-400 mb-3">
-                        Visualize o relatório diretamente no navegador
-                    </p>
-                    <a href="?page=reports&export=html&<?= http_build_query($_GET) ?>" 
-                       target="_blank"
-                       class="inline-flex items-center gap-2 text-sm font-medium text-purple-600 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300">
-                        <i class="fas fa-external-link-alt"></i>
-                        Visualizar HTML
                     </a>
                 </div>
             </div>

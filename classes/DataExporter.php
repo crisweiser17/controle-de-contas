@@ -50,7 +50,7 @@ class DataExporter {
             'Criado em'
         ];
         
-        fputcsv($file, $headers, ';');
+        fputcsv($file, $headers, ';', '"', '\\');
         
         // Dados
         foreach ($accounts as $acc) {
@@ -71,7 +71,7 @@ class DataExporter {
                 date('d/m/Y H:i', strtotime($acc['created_at']))
             ];
             
-            fputcsv($file, $row, ';');
+            fputcsv($file, $row, ';', '"', '\\');
         }
         
         fclose($file);
@@ -111,7 +111,7 @@ class DataExporter {
             'Criado em'
         ];
         
-        fputcsv($file, $headers, ';');
+        fputcsv($file, $headers, ';', '"', '\\');
         
         foreach ($categories as $cat) {
             $row = [
@@ -125,7 +125,7 @@ class DataExporter {
                 date('d/m/Y H:i', strtotime($cat['created_at']))
             ];
             
-            fputcsv($file, $row, ';');
+            fputcsv($file, $row, ';', '"', '\\');
         }
         
         fclose($file);

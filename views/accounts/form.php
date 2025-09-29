@@ -279,6 +279,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($errors)) {
                            class="mt-1 block w-full px-3 py-3 bg-blue-50 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
                     </div>
                     
+                    <!-- Número de repetições -->
+                    <div id="repetitions-field">
+                        <label for="recurrence_repetitions" class="block text-sm font-medium text-gray-700">
+                            Quantas vezes repetir?
+                        </label>
+                        <input type="number" name="recurrence_repetitions" id="recurrence_repetitions" min="1" max="999"
+                               value="<?= htmlspecialchars($formData['recurrence_repetitions'] ?? '') ?>"
+                               placeholder="Ex: 12 (para 12 meses)"
+                               class="mt-1 block w-full px-3 py-3 bg-blue-50 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                        <p class="mt-1 text-xs text-gray-500">
+                            Deixe em branco para repetir indefinidamente ou até a data de fim
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 gap-6">
                     <!-- Data de fim -->
                     <div>
                         <label for="recurrence_end_date" class="block text-sm font-medium text-gray-700">
@@ -287,6 +303,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($errors)) {
                         <input type="date" name="recurrence_end_date" id="recurrence_end_date" 
                                value="<?= htmlspecialchars($formData['recurrence_end_date'] ?? '') ?>"
                                class="mt-1 block w-full px-3 py-3 bg-blue-50 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                        <p class="mt-1 text-xs text-gray-500">
+                            Alternativa ao número de repetições. Se ambos forem especificados, o que ocorrer primeiro será usado.
+                        </p>
                     </div>
                 </div>
                 
@@ -320,17 +339,22 @@ function toggleRecurrenceFields() {
     const recurrenceType = document.getElementById('recurrence_type').value;
     const recurrenceFields = document.getElementById('recurrence-fields');
     const intervalField = document.getElementById('interval-field');
+    const repetitionsField = document.getElementById('repetitions-field');
     
     if (recurrenceType === 'none') {
         recurrenceFields.style.display = 'none';
     } else {
         recurrenceFields.style.display = 'block';
         
+        // Mostrar campo de intervalo apenas para recorrência personalizada
         if (recurrenceType === 'custom') {
             intervalField.style.display = 'block';
         } else {
             intervalField.style.display = 'none';
         }
+        
+        // Mostrar campo de repetições para todos os tipos exceto 'none'
+        repetitionsField.style.display = 'block';
     }
 }
 

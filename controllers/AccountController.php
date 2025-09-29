@@ -253,7 +253,9 @@ class AccountController {
                 'status' => $_POST['status'] ?? 'pending',
                 'recurrence_type' => $_POST['recurrence_type'] ?? 'none',
                 'recurrence_interval' => isset($_POST['recurrence_interval']) ? intval($_POST['recurrence_interval']) : 1,
+                'recurrence_start_date' => !empty($_POST['recurrence_start_date']) ? $_POST['recurrence_start_date'] : null,
                 'recurrence_end_date' => !empty($_POST['recurrence_end_date']) ? $_POST['recurrence_end_date'] : null,
+                'recurrence_repetitions' => !empty($_POST['recurrence_repetitions']) ? intval($_POST['recurrence_repetitions']) : null,
                 'adjust_business_day' => isset($_POST['adjust_business_day']) ? 1 : 0,
             ];
             
